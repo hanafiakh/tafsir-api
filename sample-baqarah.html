@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التفسير الميسر — سورة البقرة</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fdf8ec;color:#222;font-family:"Traditional Arabic","Amiri","Scheherazade New",serif;padding-bottom:120px}
+header{text-align:center;padding:14px 10px 6px;font-size:26px;font-weight:bold;color:#123a4d}
+h1{text-align:center;color:#0b6e99;font-size:30px;margin:10px 0 4px}
+h1 span{border-bottom:3px dashed #0b6e99;padding-bottom:4px}
+main{max-width:760px;margin:0 auto;padding:6px 18px}
+.basmala{text-align:center;font-size:30px;margin:18px 0 6px}
+.ayahs{font-size:30px;line-height:2.1;text-align:justify}
+.ayah{border-radius:8px;padding:0 2px;transition:background .3s}
+.ayah.active{background:#f7e8b0}
+.ayah .num{color:#0b6e99;font-size:22px}
+.tafsir{font-size:24px;line-height:1.95;text-align:justify;margin-top:18px}
+.tafsir p{margin:0 0 14px}
+.tafsir .n{color:#0b6e99;font-weight:bold}
+.w{border-radius:6px;padding:0 1px;cursor:pointer;transition:background .2s}
+.w.blue{color:#0b6e99;font-weight:bold}
+.w.active{background:#f7e8b0;color:#222}
+#bar{position:fixed;bottom:14px;right:12px;left:12px;max-width:760px;margin:0 auto;background:#fff;border-radius:22px;box-shadow:0 4px 24px rgba(0,0,0,.18);padding:10px 16px 12px;z-index:10}
+#bar .row{display:flex;align-items:center;gap:12px}
+#play{width:58px;height:58px;border-radius:50%;border:0;background:#0b7d8c;color:#fff;font-size:24px;cursor:pointer;flex:none}
+#speed,#gear{border:1px solid #ccc;background:#fff;border-radius:12px;padding:8px 12px;font-size:16px;cursor:pointer;font-family:inherit}
+#label{font-size:18px;color:#123a4d;flex:1;text-align:center}
+#prog{flex:1;accent-color:#0b7d8c;direction:ltr}
+#time{font-size:14px;color:#666;direction:ltr;min-width:86px;text-align:center}
+#settings{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}
+#settings .box{background:#fff;max-width:420px;margin:12vh auto;border-radius:18px;padding:18px}
+#settings h2{margin:0 0 12px;font-size:22px;color:#123a4d}
+#settings label{display:block;font-size:20px;padding:10px 6px;border-bottom:1px solid #eee;cursor:pointer}
+#settings button{margin-top:14px;width:100%;padding:10px;border:0;border-radius:12px;background:#0b7d8c;color:#fff;font-size:17px;cursor:pointer;font-family:inherit}
+</style>
+</head>
+<body>
+<header>التفسير الميسر</header>
+<h1><span>سورة البقرة (٢)</span></h1>
+<main>
+<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+<div class="ayahs" id="ayahs"></div>
+<div class="tafsir" id="tafsir"></div>
+</main>
+<div id="settings"><div class="box">
+<h2>اختيار المقرئ</h2>
+<div id="reciters"></div>
+<button id="closeSettings">إغلاق</button>
+</div></div>
+<div id="bar">
+<div class="row"><span id="time">0:00 / 0:00</span><input id="prog" type="range" min="0" max="1000" value="0"></div>
+<div class="row">
+<button id="gear" title="الإعدادات">⚙</button>
+<button id="speed">1x</button>
+<div id="label">الآية ١</div>
+<button id="play">▶</button>
+</div>
+</div>
+<script>
+const AYAHS=["الٓمٓ", "ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ فِيهِ هُدًى لِّلْمُتَّقِينَ", "ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ٱلصَّلَوٰةَ وَمِمَّا رَزَقْنَٰهُمْ يُنفِقُونَ", "وَٱلَّذِينَ يُؤْمِنُونَ بِمَآ أُنزِلَ إِلَيْكَ وَمَآ أُنزِلَ مِن قَبْلِكَ وَبِٱلْـَٔاخِرَةِ هُمْ يُوقِنُونَ", "أُو۟لَٰٓئِكَ عَلَىٰ هُدًى مِّن رَّبِّهِمْ وَأُو۟لَٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ"];
+const ARNUM=['١','٢','٣','٤','٥'];
+const RECITERS=[
+ {name:'مشاري راشد العفاسي',folder:'Alafasy_128kbps'},
+ {name:'محمود خليل الحصري',folder:'Husary_128kbps'},
+ {name:'محمد صديق المنشاوي',folder:'Minshawy_Murattal_128kbps'},
+ {name:'ماهر المعيقلي',folder:'MaherAlMuaiqly128kbps'}
+];
+const BLUE={1:['الحروف','المقطعة','القرآن'],2:['ذلك','الكتاب','المتقون'],3:['بالغيب','الصلاة'],4:['أنزل','الآخرة'],5:['الفائزون']};
+let reciter=0, timings={}, segIdx=0, speedIdx=1;
+const speeds=[0.75,1,1.25,1.5,2];
+const audio=new Audio(); audio.preload='auto';
+const segments=[];
+for(let a=1;a<=5;a++){segments.push({type:'ayah',ayah:a});segments.push({type:'tafsir',ayah:a});}
+const ayahsEl=document.getElementById('ayahs'), tafsirEl=document.getElementById('tafsir');
+AYAHS.forEach((t,i)=>{
+  const s=document.createElement('span');s.className='ayah';s.id='ayah-'+(i+1);
+  s.textContent=t+' ';const n=document.createElement('span');n.className='num';n.textContent='﴿'+ARNUM[i]+'﴾ ';
+  s.appendChild(n);ayahsEl.appendChild(s);
+});
+function strip(s){return s.replace(/[\u064b-\u0652\u0670\u0640]/g,'').replace(/[،؛.:()\-]/g,'');}
+async function loadTimings(){
+  for(let a=1;a<=5;a++){
+    const r=await fetch('audio/muyassar/baqarah-sample/tafsir-'+a+'.json?v=1');
+    timings[a]=await r.json();
+    const p=document.createElement('p');p.id='tafsir-'+a;
+    const n=document.createElement('span');n.className='n';n.textContent=ARNUM[a-1]+'- ';
+    p.appendChild(n);
+    timings[a].words.forEach((w,i)=>{
+      const s=document.createElement('span');s.className='w';s.id='w-'+a+'-'+i;s.textContent=w.word;
+      if(BLUE[a].includes(strip(w.word)))s.classList.add('blue');
+      s.onclick=()=>{gotoSegment((a-1)*2+1,w.start+0.01);};
+      p.appendChild(s);p.appendChild(document.createTextNode(' '));
+    });
+    tafsirEl.appendChild(p);
+  }
+}
+function segSrc(seg){
+  if(seg.type==='ayah')return 'https://everyayah.com/data/'+RECITERS[reciter].folder+'/00200'+seg.ayah+'.mp3';
+  return 'audio/muyassar/baqarah-sample/tafsir-'+seg.ayah+'.mp3?v=1';
+}
+function clearActive(){
+  document.querySelectorAll('.ayah.active,.w.active').forEach(e=>e.classList.remove('active'));
+}
+function gotoSegment(idx,seekTo){
+  segIdx=Math.max(0,Math.min(idx,segments.length-1));
+  const seg=segments[segIdx];clearActive();
+  document.getElementById('label').textContent=(seg.type==='ayah'?'الآية ':'تفسير الآية ')+ARNUM[seg.ayah-1];
+  if(seg.type==='ayah'){
+    const el=document.getElementById('ayah-'+seg.ayah);el.classList.add('active');
+    el.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  audio.src=segSrc(seg);audio.playbackRate=speeds[speedIdx];
+  audio.onloadedmetadata=()=>{if(seekTo)audio.currentTime=seekTo;};
+  audio.play();
+}
+audio.onended=()=>{if(segIdx<segments.length-1)gotoSegment(segIdx+1);else{document.getElementById('play').textContent='▶';}};
+const playBtn=document.getElementById('play');
+playBtn.onclick=()=>{
+  if(!audio.src){gotoSegment(0);return;}
+  if(audio.paused)audio.play();else audio.pause();
+};
+audio.onplay=()=>playBtn.textContent='⏸';
+audio.onpause=()=>playBtn.textContent='▶';
+document.getElementById('speed').onclick=e=>{
+  speedIdx=(speedIdx+1)%speeds.length;audio.playbackRate=speeds[speedIdx];
+  e.target.textContent=speeds[speedIdx]+'x';
+};
+function fmt(s){if(!isFinite(s))return '0:00';s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+audio.ontimeupdate=()=>{
+  const seg=segments[segIdx];
+  if(audio.duration)document.getElementById('prog').value=audio.currentTime/audio.duration*1000;
+  document.getElementById('time').textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);
+  if(seg&&seg.type==='tafsir'&&timings[seg.ayah]){
+    const ws=timings[seg.ayah].words;let cur=-1;
+    for(let i=0;i<ws.length;i++){if(audio.currentTime>=ws[i].start&&audio.currentTime<ws[i].end){cur=i;break;}}
+    document.querySelectorAll('.w.active').forEach(e=>e.classList.remove('active'));
+    if(cur>=0){const el=document.getElementById('w-'+seg.ayah+'-'+cur);el.classList.add('active');
+      el.scrollIntoView({behavior:'smooth',block:'center'});}
+  }
+};
+document.getElementById('prog').oninput=e=>{if(audio.duration)audio.currentTime=e.target.value/1000*audio.duration;};
+const settings=document.getElementById('settings'), recEl=document.getElementById('reciters');
+RECITERS.forEach((r,i)=>{
+  const l=document.createElement('label');
+  l.innerHTML='<input type="radio" name="reciter" '+(i===0?'checked':'')+'> '+r.name;
+  l.querySelector('input').onchange=()=>{
+    reciter=i;
+    const seg=segments[segIdx];
+    if(seg&&seg.type==='ayah'&&audio.src){const t=audio.currentTime,wasPlaying=!audio.paused;
+      audio.src=segSrc(seg);audio.onloadedmetadata=()=>{audio.currentTime=Math.min(t,audio.duration||t);if(wasPlaying)audio.play();};}
+  };
+  recEl.appendChild(l);
+});
+document.getElementById('gear').onclick=()=>settings.style.display='block';
+document.getElementById('closeSettings').onclick=()=>settings.style.display='none';
+settings.onclick=e=>{if(e.target===settings)settings.style.display='none';};
+loadTimings();
+</script>
+</body>
+</html>
