@@ -55,7 +55,7 @@ let words=[],els=[],current=-1,speeds=[0.75,1,1.25,1.5,2],si=1;
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 Promise.all([
   fetch('api/muyassar/1.json').then(r=>r.json()),
-  fetch('api/muyassar/timings/1.json').then(r=>r.json())
+  fetch('api/muyassar/timings/1.json?v=narrator2').then(r=>r.json())
 ]).then(([book,tim])=>{
   audio.src=tim.audio; words=tim.words;
   main.innerHTML='';
