@@ -82,7 +82,7 @@ AYAHS.forEach((t,i)=>{
 function strip(s){return s.replace(/[\u064b-\u0652\u0670\u0640]/g,'').replace(/[،؛.:()\-]/g,'');}
 async function loadTimings(){
   for(let a=1;a<=5;a++){
-    const r=await fetch('audio/muyassar/baqarah-sample/tafsir-'+a+'.json?v=1');
+    const r=await fetch('audio/muyassar/baqarah-sample/tafsir-'+a+'.json?v=2');
     timings[a]=await r.json();
     const p=document.createElement('p');p.id='tafsir-'+a;
     const n=document.createElement('span');n.className='n';n.textContent=ARNUM[a-1]+'- ';
@@ -98,7 +98,7 @@ async function loadTimings(){
 }
 function segSrc(seg){
   if(seg.type==='ayah')return 'https://everyayah.com/data/'+RECITERS[reciter].folder+'/00200'+seg.ayah+'.mp3';
-  return 'audio/muyassar/baqarah-sample/tafsir-'+seg.ayah+'.mp3?v=1';
+  return 'audio/muyassar/baqarah-sample/tafsir-'+seg.ayah+'.mp3?v=2';
 }
 function clearActive(){
   document.querySelectorAll('.ayah.active,.w.active').forEach(e=>e.classList.remove('active'));
