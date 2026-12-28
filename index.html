@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تفسير API — التفسير الميسر</title>
+<style>
+  body{font-family:'Traditional Arabic',Amiri,serif;background:#fdfbf0;color:#1a2340;margin:0;padding:20px}
+  main{max-width:760px;margin:auto}
+  h1{text-align:center;color:#0a4a52}
+  .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+  select,input,button{font:inherit;font-size:1.05em;padding:8px 14px;border-radius:10px;border:1px solid #c9a227;background:#fff}
+  button{background:#0e7c86;color:#fff;border:none;cursor:pointer}
+  .card{background:#fff;border:1px solid #e5e0d0;border-radius:16px;padding:22px;box-shadow:0 4px 18px #0001}
+  .ayah{font-size:1.9em;line-height:2.1;text-align:center}
+  .tafsir{font-size:1.25em;line-height:2}
+  code{direction:ltr;display:block;background:#0a1628;color:#bfe9f2;padding:14px;border-radius:12px;overflow:auto;font-size:.85em;line-height:1.7}
+  a{color:#0e7c86}
+</style>
+</head>
+<body>
+<main>
+  <h1>تفسير API — التفسير الميسر</h1>
+  <p style="text-align:center">بيانات JSON عامة ومجانية: نص الآية بالرسم العثماني وتفسيرها الميسر،
+  جاهزة للجلب في أي موقع أو تطبيق دون مفتاح.</p>
+  <div class="row">
+    <select id="surah"></select>
+    <input id="ayah" type="number" min="1" value="1" style="width:90px">
+    <button id="go">اعرض التفسير</button>
+  </div>
+  <div class="card">
+    <h3 id="title" style="text-align:center;color:#1565c0"></h3>
+    <p class="ayah" id="text"></p>
+    <p class="tafsir" id="tafsir"></p>
+  </div>
+  <h2>طريقة الإضافة إلى موقعك</h2>
+  <code>const res = await fetch('https://hanafiakh.github.io/tafsir-api/api/muyassar/2.json');
+const data = await res.json();
+const ayah = data.ayahs[254]; // آية الكرسي
+console.log(ayah.text, ayah.tafsir);</code>
+  <p>الروابط كلها وأمثلة جاهزة في
+  <a href="https://github.com/hanafiakh/tafsir-api">المستودع على GitHub</a>.</p>
+</main>
+<script>
+const BASE = location.origin + location.pathname.replace(/[^/]*$/, '');
+let surahs = [];
+async function init() {
+  const res = await fetch(BASE + 'api/muyassar/surahs.json');
+  surahs = (await res.json()).surahs;
+  const sel = document.getElementById('surah');
+  surahs.forEach(s => {
+    const o = document.createElement('option');
+    o.value = s.surah; o.textContent = s.surah + ' — ' + s.name;
+    sel.appendChild(o);
+  });
+  show();
+}
+async function show() {
+  const s = +document.getElementById('surah').value || 1;
+  const a = Math.max(1, +document.getElementById('ayah').value || 1);
+  const res = await fetch(BASE + 'api/muyassar/' + s + '.json');
+  const data = await res.json();
+  const ayah = data.ayahs[Math.min(a, data.ayahs.length) - 1];
+  document.getElementById('title').textContent =
+    'سورة ' + data.name + ' — الآية ' + ayah.ayah;
+  document.getElementById('text').textContent = ayah.text;
+  document.getElementById('tafsir').textContent = ayah.tafsir;
+}
+document.getElementById('go').onclick = show;
+document.getElementById('surah').onchange = show;
+init();
+</script>
+</body>
+</html>

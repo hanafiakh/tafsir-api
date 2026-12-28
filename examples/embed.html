@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مثال: إضافة التفسير الميسر إلى موقعك</title>
+</head>
+<body>
+<!-- انسخ هذا القسم كاملاً في صفحتك -->
+<div id="tafsir-box" dir="rtl" lang="ar"
+     style="font-family:serif;max-width:700px;margin:auto;line-height:2">
+  <label>السورة <input id="t-surah" type="number" min="1" max="114" value="2"></label>
+  <label>الآية <input id="t-ayah" type="number" min="1" value="255"></label>
+  <button id="t-go">اعرض</button>
+  <h3 id="t-title"></h3>
+  <p id="t-text" style="font-size:1.8em"></p>
+  <p id="t-tafsir" style="font-size:1.2em"></p>
+</div>
+<script>
+async function showTafsir() {
+  const surah = document.getElementById('t-surah').value;
+  const ayah = document.getElementById('t-ayah').value;
+  const res = await fetch(
+    'https://hanafiakh.github.io/tafsir-api/api/muyassar/' + surah + '.json');
+  const data = await res.json();
+  const a = data.ayahs[ayah - 1];
+  document.getElementById('t-title').textContent =
+    'سورة ' + data.name + ' — الآية ' + a.ayah;
+  document.getElementById('t-text').textContent = a.text;
+  document.getElementById('t-tafsir').textContent = a.tafsir;
+}
+document.getElementById('t-go').onclick = showTafsir;
+showTafsir();
+</script>
+</body>
+</html>
