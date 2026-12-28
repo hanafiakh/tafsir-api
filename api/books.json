@@ -1,0 +1,1 @@
+{"name": "tafsir-api", "title": "تفسير API", "version": "1.0.0", "updatedAt": "2026-12-28", "books": [{"id": "muyassar", "name": "التفسير الميسر", "surahs": 114, "surahsUrl": "api/muyassar/surahs.json", "surahUrl": "api/muyassar/{surah}.json", "allUrl": "api/muyassar/all.json"}]}
