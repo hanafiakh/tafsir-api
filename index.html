@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تفسير API — التفسير الميسر</title>
+<title>تفسير API — كتب التفسير</title>
 <style>
   body{font-family:'Traditional Arabic',Amiri,serif;background:#fdfbf0;color:#1a2340;margin:0;padding:20px}
   main{max-width:760px;margin:auto}
@@ -20,10 +20,11 @@
 </head>
 <body>
 <main>
-  <h1>تفسير API — التفسير الميسر</h1>
-  <p style="text-align:center">بيانات JSON عامة ومجانية: نص الآية بالرسم العثماني وتفسيرها الميسر،
+  <h1>تفسير API — كتب التفسير</h1>
+  <p style="text-align:center">بيانات JSON عامة ومجانية: نص الآية بالرسم العثماني وتفسيرها من ثمانية كتب،
   جاهزة للجلب في أي موقع أو تطبيق دون مفتاح.</p>
   <div class="row">
+    <select id="book"></select>
     <select id="surah"></select>
     <input id="ayah" type="number" min="1" value="1" style="width:90px">
     <button id="go">اعرض التفسير</button>
@@ -34,7 +35,7 @@
     <p class="tafsir" id="tafsir"></p>
   </div>
   <h2>طريقة الإضافة إلى موقعك</h2>
-  <code>const res = await fetch('https://hanafiakh.github.io/tafsir-api/api/muyassar/2.json');
+  <code>const res = await fetch('https://hanafiakh.github.io/tafsir-api/api/saadi/2.json');
 const data = await res.json();
 const ayah = data.ayahs[254]; // آية الكرسي
 console.log(ayah.text, ayah.tafsir);</code>
@@ -45,6 +46,13 @@ console.log(ayah.text, ayah.tafsir);</code>
 const BASE = location.origin + location.pathname.replace(/[^/]*$/, '');
 let surahs = [];
 async function init() {
+  const books = (await (await fetch(BASE + 'api/books.json')).json()).books;
+  const bsel = document.getElementById('book');
+  books.forEach(b => {
+    const o = document.createElement('option');
+    o.value = b.id; o.textContent = b.name;
+    bsel.appendChild(o);
+  });
   const res = await fetch(BASE + 'api/muyassar/surahs.json');
   surahs = (await res.json()).surahs;
   const sel = document.getElementById('surah');
@@ -58,16 +66,23 @@ async function init() {
 async function show() {
   const s = +document.getElementById('surah').value || 1;
   const a = Math.max(1, +document.getElementById('ayah').value || 1);
-  const res = await fetch(BASE + 'api/muyassar/' + s + '.json');
-  const data = await res.json();
-  const ayah = data.ayahs[Math.min(a, data.ayahs.length) - 1];
+  const book = document.getElementById('book').value || 'muyassar';
+  const res = await fetch(BASE + 'api/' + book + '/' + s + '.json');
+  let data = await res.json();
+  if (data.nextPart && a > data.ayahs.length) data = await (await fetch(BASE + data.nextPart)).json();
+  const ayah = data.ayahs.find(x => x.ayah === Math.min(a, 286)) || data.ayahs[Math.min(a, data.ayahs.length) - 1];
+  let t = ayah;
+  if (!t.tafsir && t.tafsirFrom) t = data.ayahs.find(x => x.ayah === t.tafsirFrom) || t;
   document.getElementById('title').textContent =
-    'سورة ' + data.name + ' — الآية ' + ayah.ayah;
+    data.book + ' — سورة ' + data.name + ' — الآية ' + ayah.ayah;
   document.getElementById('text').textContent = ayah.text;
-  document.getElementById('tafsir').textContent = ayah.tafsir;
+  const el = document.getElementById('tafsir');
+  el.style.whiteSpace = 'pre-line';
+  el.textContent = t.tafsir || 'لا مدخل لهذه الآية في هذا الكتاب.';
 }
 document.getElementById('go').onclick = show;
 document.getElementById('surah').onchange = show;
+document.getElementById('book').onchange = show;
 init();
 </script>
 </body>

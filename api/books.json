@@ -1,1 +1,75 @@
-{"name": "tafsir-api", "title": "تفسير API", "version": "1.0.0", "updatedAt": "2026-12-28", "books": [{"id": "muyassar", "name": "التفسير الميسر", "surahs": 114, "surahsUrl": "api/muyassar/surahs.json", "surahUrl": "api/muyassar/{surah}.json", "allUrl": "api/muyassar/all.json"}]}
+{
+ "name": "tafsir-api",
+ "title": "تفسير API",
+ "version": "2.0.0",
+ "updatedAt": "2026-12-28",
+ "books": [
+  {
+   "id": "muyassar",
+   "name": "التفسير الميسر",
+   "author": "مجمع الملك فهد لطباعة المصحف الشريف",
+   "surahs": 114,
+   "surahsUrl": "api/muyassar/surahs.json",
+   "surahUrl": "api/muyassar/{surah}.json",
+   "allUrl": "api/muyassar/all.json"
+  },
+  {
+   "id": "mukhtasar",
+   "name": "المختصر في تفسير القرآن الكريم",
+   "author": "مركز تفسير للدراسات القرآنية",
+   "surahs": 114,
+   "surahsUrl": "api/mukhtasar/surahs.json",
+   "surahUrl": "api/mukhtasar/{surah}.json",
+   "allUrl": "api/mukhtasar/all.json"
+  },
+  {
+   "id": "saadi",
+   "name": "تفسير السعدي — تيسير الكريم الرحمن",
+   "author": "عبد الرحمن بن ناصر السعدي",
+   "surahs": 114,
+   "surahsUrl": "api/saadi/surahs.json",
+   "surahUrl": "api/saadi/{surah}.json"
+  },
+  {
+   "id": "jalalayn",
+   "name": "تفسير الجلالين",
+   "author": "جلال الدين المحلي وجلال الدين السيوطي",
+   "surahs": 114,
+   "surahsUrl": "api/jalalayn/surahs.json",
+   "surahUrl": "api/jalalayn/{surah}.json"
+  },
+  {
+   "id": "siraaj",
+   "name": "السراج في بيان غريب القرآن",
+   "author": "محمد بن عبد العزيز الخضيري",
+   "surahs": 114,
+   "surahsUrl": "api/siraaj/surahs.json",
+   "surahUrl": "api/siraaj/{surah}.json",
+   "allUrl": "api/siraaj/all.json"
+  },
+  {
+   "id": "ibn-juzay",
+   "name": "تفسير ابن جُزي — التسهيل لعلوم التنزيل",
+   "author": "ابن جزي الكلبي الغرناطي",
+   "surahs": 114,
+   "surahsUrl": "api/ibn-juzay/surahs.json",
+   "surahUrl": "api/ibn-juzay/{surah}.json"
+  },
+  {
+   "id": "fath-alqadeer",
+   "name": "فتح القدير",
+   "author": "محمد بن علي الشوكاني",
+   "surahs": 114,
+   "surahsUrl": "api/fath-alqadeer/surahs.json",
+   "surahUrl": "api/fath-alqadeer/{surah}.json"
+  },
+  {
+   "id": "ibn-aashoor",
+   "name": "تفسير ابن عاشور — التحرير والتنوير",
+   "author": "محمد الطاهر بن عاشور",
+   "surahs": 114,
+   "surahsUrl": "api/ibn-aashoor/surahs.json",
+   "surahUrl": "api/ibn-aashoor/{surah}.json"
+  }
+ ]
+}

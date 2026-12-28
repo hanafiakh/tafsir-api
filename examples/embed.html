@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مثال: إضافة التفسير الميسر إلى موقعك</title>
+<title>مثال: إضافة تفسير إلى موقعك</title>
 </head>
 <body>
 <!-- انسخ هذا القسم كاملاً في صفحتك -->
 <div id="tafsir-box" dir="rtl" lang="ar"
      style="font-family:serif;max-width:700px;margin:auto;line-height:2">
+  <label>الكتاب <select id="t-book"><option value="muyassar">التفسير الميسر</option><option value="mukhtasar">المختصر في التفسير</option><option value="saadi">تفسير السعدي</option><option value="jalalayn">تفسير الجلالين</option><option value="siraaj">السراج في غريب القرآن</option><option value="ibn-juzay">تفسير ابن جُزي</option><option value="fath-alqadeer">فتح القدير</option><option value="ibn-aashoor">تفسير ابن عاشور</option></select></label>
   <label>السورة <input id="t-surah" type="number" min="1" max="114" value="2"></label>
   <label>الآية <input id="t-ayah" type="number" min="1" value="255"></label>
   <button id="t-go">اعرض</button>
@@ -18,16 +19,23 @@
 </div>
 <script>
 async function showTafsir() {
+  const book = document.getElementById('t-book').value;
   const surah = document.getElementById('t-surah').value;
   const ayah = document.getElementById('t-ayah').value;
   const res = await fetch(
-    'https://hanafiakh.github.io/tafsir-api/api/muyassar/' + surah + '.json');
-  const data = await res.json();
+    'https://hanafiakh.github.io/tafsir-api/api/' + book + '/' + surah + '.json');
+  let data = await res.json();
+  if (data.nextPart && +ayah > data.ayahs.length) {
+    data = await (await fetch('https://hanafiakh.github.io/tafsir-api/' + data.nextPart)).json();
+  }
   const a = data.ayahs[ayah - 1];
   document.getElementById('t-title').textContent =
     'سورة ' + data.name + ' — الآية ' + a.ayah;
   document.getElementById('t-text').textContent = a.text;
-  document.getElementById('t-tafsir').textContent = a.tafsir;
+  let t = a; if (!t.tafsir && t.tafsirFrom) t = data.ayahs.find(x => x.ayah === t.tafsirFrom) || t;
+  const el = document.getElementById('t-tafsir');
+  el.style.whiteSpace = 'pre-line';
+  el.textContent = t.tafsir || 'لا مدخل لهذه الآية في هذا الكتاب.';
 }
 document.getElementById('t-go').onclick = showTafsir;
 showTafsir();
